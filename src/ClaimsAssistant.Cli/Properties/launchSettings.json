@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "ClaimsAssistant.Cli": {
+      "commandName": "Project",
+      "commandLineArgs": "Model:Provider=Anthropic\r\nModel:ModelId=claude-haiku-5-5"
+    }
+  }
+}

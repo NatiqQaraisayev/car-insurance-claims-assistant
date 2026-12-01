@@ -1,7 +1,8 @@
-using System.Diagnostics;
 using ClaimsAssistant.Core.Models;
+using ClaimsAssistant.Core.Pricing;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 IConfiguration config = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
@@ -14,7 +15,23 @@ IConfiguration config = new ConfigurationBuilder()
 var settings = config.GetSection("Model").Get<ModelSettings>()
     ?? throw new InvalidOperationException("The 'Model' section is missing from appsettings.json.");
 
-using var client = ChatClientFactory.Create(settings);
+var modelPrices = (config.GetSection("Prices").Get<List<ModelPrice>>() ?? []).ToDictionary(p => p.Model);
+
+var loggerFactory = LoggerFactory.Create(builder =>
+    builder.AddSimpleConsole(o =>
+    {
+        o.SingleLine = true;
+        o.TimestampFormat = "HH:mm:ss ";
+    }));
+
+var costLogger = loggerFactory.CreateLogger<CostLoggingChatClient>();
+
+var client = ChatClientFactory.Create(settings)
+    .AsBuilder()
+    .UseLogging(loggerFactory)
+    .Use(inner => new CostLoggingChatClient(inner, modelPrices, costLogger))
+    .Build();
+
 var options = ChatClientFactory.CreateOptions(settings);
 
 Console.WriteLine($"Provider: {settings.Provider}, model: {settings.ModelId}");
@@ -42,24 +59,11 @@ while (true)
 
     Console.WriteLine("Answering...");
 
-    var stopwatch = Stopwatch.StartNew();
-    long? firstTextMs = null;
-
     await foreach (var responseUpdate in client.GetStreamingResponseAsync(history, options))
     {
-        if (!firstTextMs.HasValue && !string.IsNullOrEmpty(responseUpdate.Text))
-        {
-            firstTextMs = stopwatch.ElapsedMilliseconds;
-        }
-
         Console.Write(responseUpdate.Text);
         responseUpdates.Add(responseUpdate);
     }
-
-    stopwatch.Stop();
-
-    Console.WriteLine();
-    Console.WriteLine("first text after " + firstTextMs + " ms, total " + stopwatch.ElapsedMilliseconds + " ms");
 
     var response = responseUpdates.ToChatResponse();
 
