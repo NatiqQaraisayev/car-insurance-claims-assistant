@@ -1,3 +1,4 @@
+using Anthropic.Exceptions;
 using ClaimsAssistant.Core.Models;
 using ClaimsAssistant.Core.Pricing;
 using Microsoft.Extensions.AI;
@@ -53,23 +54,61 @@ while (true)
         break;
     }
 
-    history.Add(new ChatMessage(ChatRole.User, line));
-
     var responseUpdates = new List<ChatResponseUpdate>();
 
     Console.WriteLine("Answering...");
 
-    await foreach (var responseUpdate in client.GetStreamingResponseAsync(history, options))
+    try
     {
-        Console.Write(responseUpdate.Text);
-        responseUpdates.Add(responseUpdate);
+        await foreach (var responseUpdate in client.GetStreamingResponseAsync(history, options))
+        {
+            Console.Write(responseUpdate.Text);
+            responseUpdates.Add(responseUpdate);
+        }
+
+        var response = responseUpdates.ToChatResponse();
+
+        PrintResponse(response);
+
+        history.Add(new ChatMessage(ChatRole.User, line));
+        history.AddMessages(response);
     }
-
-    var response = responseUpdates.ToChatResponse();
-
-    PrintResponse(response);
-
-    history.AddMessages(response);
+    catch (AnthropicBadRequestException)
+    {
+        Console.WriteLine("Bad Request. Try again.");
+    }
+    catch (AnthropicUnauthorizedException)
+    {
+        Console.WriteLine("Unauthorized. Check your API key.");
+    }
+    catch (AnthropicNotFoundException)
+    {
+        Console.WriteLine("Model Not Found. Check the model ID.");
+    }
+    catch (AnthropicRateLimitException)
+    {
+        Console.WriteLine("Rate Limit Exceeded. Slow down your requests.");
+    }
+    catch (Anthropic5xxException)
+    {
+        Console.WriteLine("Server Error. Try again later.");
+    }
+    catch (AnthropicIOException)
+    {
+        Console.WriteLine("Network Error. Check your connection.");
+    }
+    catch (AnthropicSseException)
+    {
+        Console.WriteLine("Streaming Error. Try again.");
+    }
+    catch (AnthropicApiException)
+    {
+        Console.WriteLine("API Error. Check your request and try again.");
+    }
+    catch (Exception)
+    {
+        Console.WriteLine("An unexpected error occurred. Please try again.");
+    }
 }
 
 static void PrintResponse(ChatResponse response)
