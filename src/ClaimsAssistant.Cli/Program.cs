@@ -54,6 +54,8 @@ while (true)
         break;
     }
 
+    history.Add(new ChatMessage(ChatRole.User, line));
+
     var responseUpdates = new List<ChatResponseUpdate>();
 
     Console.WriteLine("Answering...");
@@ -70,7 +72,6 @@ while (true)
 
         PrintResponse(response);
 
-        history.Add(new ChatMessage(ChatRole.User, line));
         history.AddMessages(response);
     }
     catch (AnthropicBadRequestException)
