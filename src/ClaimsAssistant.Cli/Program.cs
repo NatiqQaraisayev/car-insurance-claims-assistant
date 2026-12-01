@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using ClaimsAssistant.Core.Models;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -27,7 +28,9 @@ List<ChatMessage> history =
 while (true)
 {
     Console.Write("> ");
+
     var line = Console.ReadLine();
+
     if (string.IsNullOrWhiteSpace(line))
     {
         break;
@@ -35,7 +38,30 @@ while (true)
 
     history.Add(new ChatMessage(ChatRole.User, line));
 
-    var response = await client.GetResponseAsync(history, options);
+    var responseUpdates = new List<ChatResponseUpdate>();
+
+    Console.WriteLine("Answering...");
+
+    var stopwatch = Stopwatch.StartNew();
+    long? firstTextMs = null;
+
+    await foreach (var responseUpdate in client.GetStreamingResponseAsync(history, options))
+    {
+        if (!firstTextMs.HasValue && !string.IsNullOrEmpty(responseUpdate.Text))
+        {
+            firstTextMs = stopwatch.ElapsedMilliseconds;
+        }
+
+        Console.Write(responseUpdate.Text);
+        responseUpdates.Add(responseUpdate);
+    }
+
+    stopwatch.Stop();
+
+    Console.WriteLine();
+    Console.WriteLine("first text after " + firstTextMs + " ms, total " + stopwatch.ElapsedMilliseconds + " ms");
+
+    var response = responseUpdates.ToChatResponse();
 
     PrintResponse(response);
 
@@ -44,8 +70,6 @@ while (true)
 
 static void PrintResponse(ChatResponse response)
 {
-    Console.WriteLine("Answer:");
-    Console.WriteLine(response.Text);
     Console.WriteLine();
     Console.WriteLine($"Model: {response.ModelId}, Finish reason: {response.FinishReason}");
     Console.WriteLine($"Input tokens: {response.Usage?.InputTokenCount}, Output tokens: {response.Usage?.OutputTokenCount}, Thinking tokens: {response.Usage?.ReasoningTokenCount}");
