@@ -14,7 +14,7 @@ public static class ChatClientFactory
         "Ollama" => new OllamaApiClient(
             new HttpClient
             {
-                Timeout = TimeSpan.FromMinutes(30),
+                Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds),
                 BaseAddress = new Uri(settings.Endpoint)
             }, settings.ModelId),
 

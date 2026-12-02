@@ -36,6 +36,11 @@ public sealed class ModelSettings
     public int MaxRetries { get; set; } = 2;
 
     /// <summary>
+    ///     How long an Ollama call may wait for the reply to start, in seconds.
+    /// </summary>
+    public int TimeoutSeconds { get; set; } = 300;
+
+    /// <summary>
     ///     Optional: "None", "Low", "Medium", "High" or "ExtraHigh". Empty means the model's default.
     /// </summary>
     public string? ReasoningEffort { get; set; }
