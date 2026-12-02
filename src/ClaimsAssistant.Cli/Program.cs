@@ -44,6 +44,18 @@ List<ChatMessage> history =
         "You are a claims assistant for NG Insurance, a car insurer. Answer in short, plain steps."),
 ];
 
+// Ctrl+C stops the answer that is being written. When no answer is being written, it ends the program.
+CancellationTokenSource? currentAnswer = null;
+
+Console.CancelKeyPress += (_, e) =>
+{
+    if (currentAnswer is { } answer)
+    {
+        e.Cancel = true;      // keep the program running
+        answer.Cancel();
+    }
+};
+
 while (true)
 {
     Console.Write("> ");
@@ -61,9 +73,14 @@ while (true)
 
     Console.WriteLine("Answering...");
 
+    // Not disposed on purpose: it has no timer, and the Ctrl+C handler may still be using it.
+    var answerCancellation = new CancellationTokenSource();
+    currentAnswer = answerCancellation;
+
     try
     {
-        await foreach (var responseUpdate in client.GetStreamingResponseAsync([.. history, userMessage], options))
+        await foreach (var responseUpdate in client.GetStreamingResponseAsync(
+            [.. history, userMessage], options, answerCancellation.Token))
         {
             Console.Write(responseUpdate.Text);
             responseUpdates.Add(responseUpdate);
@@ -87,6 +104,10 @@ while (true)
     {
         Console.WriteLine();
         Console.WriteLine("Cancelled. Please ask again.");
+    }
+    finally
+    {
+        currentAnswer = null;      // from here on, Ctrl+C ends the program again
     }
 }
 
