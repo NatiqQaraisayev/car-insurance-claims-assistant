@@ -88,7 +88,7 @@ while (true)
 
         var response = responseUpdates.ToChatResponse();
 
-        PrintResponse(response);
+        PrintWarning(response);
 
         // Only a finished turn goes into the history, question and answer together.
         // If the call fails, the history stays as it was before the turn.
@@ -123,14 +123,12 @@ static string MessageFor(ModelErrorKind kind) => kind switch
     _ => "Something went wrong. The log has the details.",
 };
 
-static void PrintResponse(ChatResponse response)
+static void PrintWarning(ChatResponse response)
 {
     Console.WriteLine();
-    Console.WriteLine($"Model: {response.ModelId}, Finish reason: {response.FinishReason}");
-    Console.WriteLine($"Input tokens: {response.Usage?.InputTokenCount}, Output tokens: {response.Usage?.OutputTokenCount}, Thinking tokens: {response.Usage?.ReasoningTokenCount}");
 
     if (response.FinishReason != ChatFinishReason.Stop)
     {
-        Console.WriteLine("Warning: The chat did not finish normally.");
+        Console.WriteLine($"Warning: this answer may not be complete (finish reason: {response.FinishReason?.Value ?? "none"}).");
     }
 }

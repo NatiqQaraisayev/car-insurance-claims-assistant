@@ -88,7 +88,7 @@ public sealed partial class CostLoggingChatClient(
             ? price.CostOf(inputTokens, outputTokens).ToString(CultureInfo.InvariantCulture)
             : "n/a";
 
-        LogCall(
+        LogModelCall(
             metadata?.ProviderName ?? "Unknown",
             modelId,
             usage?.InputTokenCount,
@@ -101,5 +101,5 @@ public sealed partial class CostLoggingChatClient(
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Provider: {Provider}, Model: {ModelId}, Input tokens: {InputTokens}, Output tokens: {OutputTokens}, Thinking tokens: {ThinkingTokens}, Cost: {Cost}, Total time: {TotalTime} ms, Time to first text: {TimeToFirstText} ms, Finish reason: {FinishReason}")]
-    partial void LogCall(string provider, string modelId, long? inputTokens, long? outputTokens, long? thinkingTokens, string cost, long totalTime, long? timeToFirstText, string finishReason);
+    partial void LogModelCall(string provider, string modelId, long? inputTokens, long? outputTokens, long? thinkingTokens, string cost, long totalTime, long? timeToFirstText, string finishReason);
 }
