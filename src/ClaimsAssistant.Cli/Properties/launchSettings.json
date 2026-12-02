@@ -1,8 +1,16 @@
 {
   "profiles": {
-    "ClaimsAssistant.Cli": {
-      "commandName": "Project"
-      //"commandLineArgs": "Model:Provider=Anthropic Model:ModelId=claude-haiku-5-5"
+    "Qwen (no thinking)": {
+      "commandName": "Project",
+      "commandLineArgs": "--Model:ReasoningEffort=None"
+    },
+    "Haiku": {
+      "commandName": "Project",
+      "commandLineArgs": "--Model:Provider=Anthropic --Model:ModelId=claude-haiku-5-5"
+    },
+    "Opus": {
+      "commandName": "Project",
+      "commandLineArgs": "--Model:Provider=Anthropic --Model:ModelId=claude-opus-5-5"
     }
   }
 }
