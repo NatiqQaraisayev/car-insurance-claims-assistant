@@ -54,7 +54,7 @@ while (true)
         break;
     }
 
-    history.Add(new ChatMessage(ChatRole.User, line));
+    var userMessage = new ChatMessage(ChatRole.User, line);
 
     var responseUpdates = new List<ChatResponseUpdate>();
 
@@ -62,7 +62,7 @@ while (true)
 
     try
     {
-        await foreach (var responseUpdate in client.GetStreamingResponseAsync(history, options))
+        await foreach (var responseUpdate in client.GetStreamingResponseAsync([.. history, userMessage], options))
         {
             Console.Write(responseUpdate.Text);
             responseUpdates.Add(responseUpdate);
@@ -72,6 +72,9 @@ while (true)
 
         PrintResponse(response);
 
+        // Only a finished turn goes into the history, question and answer together.
+        // If the call fails, the history stays as it was before the turn.
+        history.Add(userMessage);
         history.AddMessages(response);
     }
     catch (AnthropicBadRequestException)
