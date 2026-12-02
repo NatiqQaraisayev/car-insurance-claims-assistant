@@ -22,7 +22,8 @@ public static class ChatClientFactory
         {
             ApiKey = string.IsNullOrWhiteSpace(settings.ApiKey)
                     ? throw new InvalidOperationException(
-                        "No Anthropic key.")
+                        "No Anthropic key. Set it with: dotnet user-secrets set \"Model:ApiKey\" <key> " +
+                        "--project src/ClaimsAssistant.Cli")
                     : settings.ApiKey,
             MaxRetries = settings.MaxRetries,
         }
@@ -40,6 +41,14 @@ public static class ChatClientFactory
         MaxOutputTokens = settings.MaxOutputTokens,
         Reasoning = string.IsNullOrWhiteSpace(settings.ReasoningEffort)
             ? null
-            : new ReasoningOptions { Effort = Enum.Parse<ReasoningEffort>(settings.ReasoningEffort, ignoreCase: true) },
+            : new ReasoningOptions { Effort = ParseEffort(settings.ReasoningEffort) },
     };
+
+    // TryParse also accepts any number, such as "7", so IsDefined checks that the value has a name.
+    private static ReasoningEffort ParseEffort(string value) =>
+        Enum.TryParse<ReasoningEffort>(value, ignoreCase: true, out var effort) && Enum.IsDefined(effort)
+            ? effort
+            : throw new InvalidOperationException(
+                $"Unknown effort '{value}' in Model:ReasoningEffort. " +
+                $"Use one of: {string.Join(", ", Enum.GetNames<ReasoningEffort>())}, or leave it empty.");
 }
