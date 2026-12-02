@@ -1,4 +1,4 @@
-using Anthropic.Exceptions;
+using ClaimsAssistant.Core.Errors;
 using ClaimsAssistant.Core.Models;
 using ClaimsAssistant.Core.Pricing;
 using Microsoft.Extensions.AI;
@@ -29,6 +29,7 @@ var costLogger = loggerFactory.CreateLogger<CostLoggingChatClient>();
 
 var client = ChatClientFactory.Create(settings)
     .AsBuilder()
+    .Use(inner => new ErrorTranslatingChatClient(inner))      // first, so it is the outermost
     .UseLogging(loggerFactory)
     .Use(inner => new CostLoggingChatClient(inner, modelPrices, costLogger))
     .Build();
@@ -77,43 +78,29 @@ while (true)
         history.Add(userMessage);
         history.AddMessages(response);
     }
-    catch (AnthropicBadRequestException)
+    catch (ModelCallException ex)
     {
-        Console.WriteLine("Bad Request. Try again.");
+        Console.WriteLine();
+        Console.WriteLine(MessageFor(ex.Kind));
     }
-    catch (AnthropicUnauthorizedException)
+    catch (OperationCanceledException)
     {
-        Console.WriteLine("Unauthorized. Check your API key.");
-    }
-    catch (AnthropicNotFoundException)
-    {
-        Console.WriteLine("Model Not Found. Check the model ID.");
-    }
-    catch (AnthropicRateLimitException)
-    {
-        Console.WriteLine("Rate Limit Exceeded. Slow down your requests.");
-    }
-    catch (Anthropic5xxException)
-    {
-        Console.WriteLine("Server Error. Try again later.");
-    }
-    catch (AnthropicIOException)
-    {
-        Console.WriteLine("Network Error. Check your connection.");
-    }
-    catch (AnthropicSseException)
-    {
-        Console.WriteLine("Streaming Error. Try again.");
-    }
-    catch (AnthropicApiException)
-    {
-        Console.WriteLine("API Error. Check your request and try again.");
-    }
-    catch (Exception)
-    {
-        Console.WriteLine("An unexpected error occurred. Please try again.");
+        Console.WriteLine();
+        Console.WriteLine("Cancelled. Please ask again.");
     }
 }
+
+static string MessageFor(ModelErrorKind kind) => kind switch
+{
+    ModelErrorKind.WrongKey => "The API key is wrong. Check it in user secrets.",
+    ModelErrorKind.ModelNotFound => "This model does not exist, or it is not downloaded. Check the model ID.",
+    ModelErrorKind.RateLimited => "Too many requests. Wait a little and ask again.",
+    ModelErrorKind.CannotConnect => "Cannot reach the model. Check that Ollama is running, or check your internet connection.",
+    ModelErrorKind.TimedOut => "The model took too long. Ask again, or set the effort to None for Qwen.",
+    ModelErrorKind.ProviderProblem => "The model's service has a problem. Try again in a minute.",
+    ModelErrorKind.BadRequest => "The model did not accept the request. The log has the reason.",
+    _ => "Something went wrong. The log has the details.",
+};
 
 static void PrintResponse(ChatResponse response)
 {
