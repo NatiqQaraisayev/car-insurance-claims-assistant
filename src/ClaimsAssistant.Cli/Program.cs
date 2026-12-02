@@ -18,7 +18,7 @@ var settings = config.GetSection("Model").Get<ModelSettings>()
 
 var modelPrices = (config.GetSection("Prices").Get<List<ModelPrice>>() ?? []).ToDictionary(p => p.Model);
 
-var loggerFactory = LoggerFactory.Create(builder =>
+using var loggerFactory = LoggerFactory.Create(builder =>
     builder.AddSimpleConsole(o =>
     {
         o.SingleLine = true;
@@ -27,7 +27,7 @@ var loggerFactory = LoggerFactory.Create(builder =>
 
 var costLogger = loggerFactory.CreateLogger<CostLoggingChatClient>();
 
-var client = ChatClientFactory.Create(settings)
+using var client = ChatClientFactory.Create(settings)
     .AsBuilder()
     .Use(inner => new ErrorTranslatingChatClient(inner))      // first, so it is the outermost
     .UseLogging(loggerFactory)
