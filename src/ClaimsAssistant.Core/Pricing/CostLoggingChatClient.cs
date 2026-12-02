@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
@@ -68,9 +69,11 @@ public sealed partial class CostLoggingChatClient(
 
         modelId ??= metadata?.DefaultModelId ?? "Unknown";
 
-        decimal? cost = prices.TryGetValue(modelId, out var price)
-                ? price.CostOf(usage?.InputTokenCount ?? 0, usage?.OutputTokenCount ?? 0)
-                : null;
+        // No price, or no token counts: the cost is unknown, and "unknown" must not look like "free".
+        var cost = prices.TryGetValue(modelId, out var price)
+                   && usage is { InputTokenCount: { } inputTokens, OutputTokenCount: { } outputTokens }
+            ? price.CostOf(inputTokens, outputTokens).ToString(CultureInfo.InvariantCulture)
+            : "n/a";
 
         LogCall(
             metadata?.ProviderName ?? "Unknown",
@@ -85,5 +88,5 @@ public sealed partial class CostLoggingChatClient(
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Provider: {Provider}, Model: {ModelId}, Input tokens: {InputTokens}, Output tokens: {OutputTokens}, Thinking tokens: {ThinkingTokens}, Cost: {Cost}, Total time: {TotalTime} ms, Time to first text: {TimeToFirstText} ms, Finish reason: {FinishReason}")]
-    partial void LogCall(string provider, string modelId, long? inputTokens, long? outputTokens, long? thinkingTokens, decimal? cost, long totalTime, long? timeToFirstText, string? finishReason);
+    partial void LogCall(string provider, string modelId, long? inputTokens, long? outputTokens, long? thinkingTokens, string cost, long totalTime, long? timeToFirstText, string? finishReason);
 }
