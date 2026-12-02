@@ -20,13 +20,20 @@ public sealed partial class CostLoggingChatClient(
         ChatOptions? options = null,
         CancellationToken cancellationToken = default)
     {
-        var stopWatch = Stopwatch.StartNew();
+        var stopwatch = Stopwatch.StartNew();
+        ChatResponse? response = null;
 
-        var response = await base.GetResponseAsync(messages, options, cancellationToken);
+        try
+        {
+            response = await base.GetResponseAsync(messages, options, cancellationToken);
 
-        LogCall(response.ModelId, response.Usage, stopWatch.ElapsedMilliseconds, null, response.FinishReason?.ToString());
-
-        return response;
+            return response;
+        }
+        finally
+        {
+            // Runs after a failed or cancelled call too. Then there is no response.
+            LogCall(response?.ModelId, response?.Usage, stopwatch.ElapsedMilliseconds, null, response?.FinishReason?.Value);
+        }
     }
 
     public override async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
@@ -40,27 +47,33 @@ public sealed partial class CostLoggingChatClient(
         string? modelId = null;
         string? finishReason = null;
 
-        await foreach (var update in base.GetStreamingResponseAsync(messages, options, cancellationToken))
+        try
         {
-            if (!firstTextMs.HasValue && !string.IsNullOrEmpty(update.Text))
+            await foreach (var update in base.GetStreamingResponseAsync(messages, options, cancellationToken))
             {
-                firstTextMs = stopwatch.ElapsedMilliseconds;
+                if (!firstTextMs.HasValue && !string.IsNullOrEmpty(update.Text))
+                {
+                    firstTextMs = stopwatch.ElapsedMilliseconds;
+                }
+
+                modelId ??= update.ModelId;
+                finishReason ??= update.FinishReason?.Value;
+
+                var usageContents = update.Contents.OfType<UsageContent>();
+
+                foreach (var usageContent in usageContents)
+                {
+                    usageDetails.Add(usageContent.Details);
+                }
+
+                yield return update;
             }
-
-            modelId ??= update.ModelId;
-            finishReason ??= update.FinishReason?.ToString();
-
-            var usageContents = update.Contents.OfType<UsageContent>();
-
-            foreach (var usageContent in usageContents)
-            {
-                usageDetails.Add(usageContent.Details);
-            }
-
-            yield return update;
         }
-
-        LogCall(modelId, usageDetails, stopwatch.ElapsedMilliseconds, firstTextMs, finishReason);
+        finally
+        {
+            // Runs after an error, a cancelled call, and when the caller stops reading early too.
+            LogCall(modelId, usageDetails, stopwatch.ElapsedMilliseconds, firstTextMs, finishReason);
+        }
     }
 
     private void LogCall(string? modelId, UsageDetails? usage, long totalTime, long? timeToFirstText, string? finishReason)
@@ -84,9 +97,9 @@ public sealed partial class CostLoggingChatClient(
             cost,
             totalTime,
             timeToFirstText,
-            finishReason);
+            finishReason ?? "not finished");
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Provider: {Provider}, Model: {ModelId}, Input tokens: {InputTokens}, Output tokens: {OutputTokens}, Thinking tokens: {ThinkingTokens}, Cost: {Cost}, Total time: {TotalTime} ms, Time to first text: {TimeToFirstText} ms, Finish reason: {FinishReason}")]
-    partial void LogCall(string provider, string modelId, long? inputTokens, long? outputTokens, long? thinkingTokens, string cost, long totalTime, long? timeToFirstText, string? finishReason);
+    partial void LogCall(string provider, string modelId, long? inputTokens, long? outputTokens, long? thinkingTokens, string cost, long totalTime, long? timeToFirstText, string finishReason);
 }
