@@ -51,17 +51,17 @@ public sealed record AccidentReport(
     [property: Description("The date of the accident. Work out words such as 'yesterday' from the report date. null if the report does not say the exact day.")]
     DateOnly? AccidentDate,
 
-    [property: Description("The time of the accident.")]
-    TimeOnly? AccidentTime,
+    [property: Description("The time of the accident. Format: HH:mm, 24-hour")]
+    string? AccidentTime,
 
     [property: Description("Where it happened, in the words of the report. null if the report does not say.")]
     string? Place,
 
-    [property: Description("Whether anyone was injured.")]
-    bool AnyoneInjured,
+    [property: Description("Whether anyone was injured. null if the report does not say.")]
+    bool? AnyoneInjured,
 
-    [property: Description("Whether the police were informed.")]
-    bool PoliceInformed,
+    [property: Description("Whether the police were informed. null if the report does not say.")]
+    bool? PoliceInformed,
 
     [property: Description("Every vehicle in the accident, in the order of the report. Bicycles are not vehicles. Empty if the message does not report an accident.")]
     VehicleInAccident[] Vehicles);

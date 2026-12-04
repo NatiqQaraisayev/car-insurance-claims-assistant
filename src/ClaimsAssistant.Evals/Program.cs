@@ -37,24 +37,22 @@ using var loggerFactory = LoggerFactory.Create(builder => builder
 using var client = ModelPipeline.Create(settings, prices, loggerFactory);
 var extractor = new AccidentReportExtractor(client, ChatClientFactory.CreateOptions(settings));
 
-// 3. The cases. A case without an expected record is skipped until you label it.
-var json = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
 {
     WriteIndented = true,
     Converters = { new JsonStringEnumConverter() },
 };
 var path = Path.Combine(AppContext.BaseDirectory, "data", $"accident-reports.{set}.json");
-var cases = JsonSerializer.Deserialize<List<EvalCase>>(File.ReadAllText(path), json) ?? [];
+var cases = JsonSerializer.Deserialize<List<EvalCase>>(File.ReadAllText(path), jsonOptions) ?? [];
 
 if (onlyCase is not null)
 {
-    cases = cases.Where(c => c.Id == onlyCase).ToList();
+    cases = [.. cases.Where(c => c.Id == onlyCase)];
 }
 
 Console.WriteLine($"{settings.Provider} {settings.ModelId}, effort {(string.IsNullOrWhiteSpace(settings.ReasoningEffort) ? "default" : settings.ReasoningEffort)}, set '{set}'");
 Console.WriteLine();
 
-// 4. Run every case, one at a time, and score it.
 List<FieldScore> allScores = [];
 var usage = new UsageDetails();
 int run = 0, fullyRight = 0, needsReview = 0, repaired = 0, failed = 0;
@@ -69,7 +67,9 @@ foreach (var evalCase in cases)
     }
 
     run++;
+
     ExtractionResult result;
+
     try
     {
         result = await extractor.ExtractAsync(evalCase.Text, evalCase.ReportDate);
@@ -87,7 +87,7 @@ foreach (var evalCase in cases)
 
     if (onlyCase is not null)
     {
-        Console.WriteLine(JsonSerializer.Serialize(result.Report, json));
+        Console.WriteLine(JsonSerializer.Serialize(result.Report, jsonOptions));
         Console.WriteLine($"Attempts: {result.Attempts}");
     }
 
@@ -106,8 +106,10 @@ foreach (var evalCase in cases)
     var mistakes = scores.Where(s => s.Result != FieldResult.Correct).ToList();
     fullyRight += mistakes.Count == 0 ? 1 : 0;
 
-    Console.WriteLine($"case {evalCase.Id,2}: {(mistakes.Count == 0 ? "all right" : $"{mistakes.Count} wrong")}" +
-                      (result.Attempts > 1 ? $" ({result.Attempts} attempts)" : ""));
+    Console.WriteLine(
+        $"case {evalCase.Id,2}: {(mistakes.Count == 0 ? "all right" : $"{mistakes.Count} wrong")}" +
+        (result.Attempts > 1 ? $" ({result.Attempts} attempts)" : ""));
+
     foreach (var m in mistakes)
     {
         Console.WriteLine($"          {m.Field}: {m.Result}. Expected '{m.Expected}', got '{m.Actual}'");
@@ -116,17 +118,20 @@ foreach (var evalCase in cases)
 
 stopwatch.Stop();
 
-// 5. The summary: which fields are weak, and what kind of mistakes they are.
 Console.WriteLine();
 Console.WriteLine($"{"Field",-18}{"Correct",8}{"Invented",10}{"Missed",8}{"Wrong",7}{"Total",7}");
+
 foreach (var field in allScores.GroupBy(s => s.Field))
 {
     int Count(FieldResult r) => field.Count(s => s.Result == r);
-    Console.WriteLine($"{field.Key,-18}{Count(FieldResult.Correct),8}{Count(FieldResult.Invented),10}" +
-                      $"{Count(FieldResult.Missed),8}{Count(FieldResult.Wrong),7}{field.Count(),7}");
+
+    Console.WriteLine(
+        $"{field.Key,-18}{Count(FieldResult.Correct),8}{Count(FieldResult.Invented),10}" +
+        $"{Count(FieldResult.Missed),8}{Count(FieldResult.Wrong),7}{field.Count(),7}");
 }
 
 var correct = allScores.Count(s => s.Result == FieldResult.Correct);
+
 var cost = prices.TryGetValue(settings.ModelId, out var price)
            && usage is { InputTokenCount: { } input, OutputTokenCount: { } output }
     ? "$" + price.CostOf(input, output).ToString(CultureInfo.InvariantCulture)
@@ -135,9 +140,11 @@ var cost = prices.TryGetValue(settings.ModelId, out var price)
 Console.WriteLine();
 Console.WriteLine($"Fields correct:  {correct} of {allScores.Count}" +
                   (allScores.Count > 0 ? $" ({100.0 * correct / allScores.Count:F1}%)" : ""));
+
 Console.WriteLine($"Mistakes:        {allScores.Count(s => s.Result == FieldResult.Invented)} invented, " +
                   $"{allScores.Count(s => s.Result == FieldResult.Missed)} missed, " +
                   $"{allScores.Count(s => s.Result == FieldResult.Wrong)} wrong");
+
 Console.WriteLine($"Cases all right: {fullyRight} of {run}");
 Console.WriteLine($"Repaired: {repaired}, needs review: {needsReview}, failed calls: {failed}");
 Console.WriteLine($"Tokens: {usage.InputTokenCount} in, {usage.OutputTokenCount} out. Cost: {cost}. " +
