@@ -1,0 +1,210 @@
+[
+  {
+    "id": 13,
+    "reportDate": "2026-11-27",
+    "text": "On Wednesday at noon a Dacia Duster, DD 4417, scraped my parked car on Oak Street. Both left doors of my Seat Leon are scratched, and the Duster's front bumper too. I was not in the car. Nobody was hurt. We agreed not to call the police.",
+    "expected": {
+      "isAccidentReport": true,
+      "accidentDate": "2026-11-25",
+      "accidentTime": "12:00",
+      "place": "Oak Street",
+      "anyoneInjured": false,
+      "policeInformed": false,
+      "vehicles": [
+        {
+          "role": "Reporter",
+          "makeAndModel": "Seat Leon",
+          "plate": null,
+          "damagedAreas": [
+            "LeftSide"
+          ]
+        },
+        {
+          "role": "OtherParty",
+          "makeAndModel": "Dacia Duster",
+          "plate": "DD 4417",
+          "damagedAreas": [
+            "Front"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 14,
+    "reportDate": "2026-11-14",
+    "text": "A heavy branch fell on my car during the storm in the night of 12 November. The roof is bent and the windscreen is broken. The car was in the yard of my house. It's a Subaru Forester, SF 9902.",
+    "expected": {
+      "isAccidentReport": true,
+      "accidentDate": "2026-11-12",
+      "accidentTime": null,
+      "place": "yard",
+      "anyoneInjured": null,
+      "policeInformed": null,
+      "vehicles": [
+        {
+          "role": "Reporter",
+          "makeAndModel": "Subaru Forester",
+          "plate": "SF 9902",
+          "damagedAreas": [
+            "Roof",
+            "Windscreen"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 15,
+    "reportDate": "2026-11-05",
+    "text": "At 17.05 today I was turning right from Park Avenue into School Lane when a cyclist rode into the right side of my car. The cyclist has a bruise on his knee, but he said that he's OK. My Audi A4 (AA 6310) has a scratch on the right front door. A police officer came and wrote down what happened.",
+    "expected": {
+      "isAccidentReport": true,
+      "accidentDate": "2026-11-05",
+      "accidentTime": "17:05",
+      "place": "Park Avenue",
+      "anyoneInjured": true,
+      "policeInformed": true,
+      "vehicles": [
+        {
+          "role": "Reporter",
+          "makeAndModel": "Audi A4",
+          "plate": "AA 6310",
+          "damagedAreas": [
+            "RightSide"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 16,
+    "reportDate": "2026-11-28",
+    "text": "need help pls!! crashed into the car in front at the toll gate 20 min ago, its 11:40 now. the front of my tesla model 3 TM 1010 is damaged, his is a mercedes c class MC 5005, back lights broken. no one hurt, police are on the way",
+    "expected": {
+      "isAccidentReport": true,
+      "accidentDate": "2026-11-28",
+      "accidentTime": "11:20",
+      "place": "toll gate",
+      "anyoneInjured": false,
+      "policeInformed": true,
+      "vehicles": [
+        {
+          "role": "Reporter",
+          "makeAndModel": "tesla model 3",
+          "plate": "TM 1010",
+          "damagedAreas": [
+            "Front"
+          ]
+        },
+        {
+          "role": "OtherParty",
+          "makeAndModel": "mercedes c class",
+          "plate": "MC 5005",
+          "damagedAreas": [
+            "Rear"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "reportDate": "2026-11-10",
+    "text": "I came back from my holiday on 9 November and found my car with a broken rear window in the airport long-stay car park. I don't know what happened or when. Citroen C4, CI 2877.",
+    "expected": {
+      "isAccidentReport": true,
+      "accidentDate": null,
+      "accidentTime": null,
+      "place": "airport",
+      "anyoneInjured": null,
+      "policeInformed": null,
+      "vehicles": [
+        {
+          "role": "Reporter",
+          "makeAndModel": "Citroen C4",
+          "plate": "CI 2877",
+          "damagedAreas": [
+            "Rear"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 18,
+    "reportDate": "2026-11-22",
+    "text": "Two days ago at 9 pm I hit a parked car on Canal Street. It was dark blue, I didn't see the make, and its plate ends with 77. Its left mirror is broken. On my Volvo V60 (VV 3481) the right mirror is broken as well. No injuries. I told the police by phone.",
+    "expected": {
+      "isAccidentReport": true,
+      "accidentDate": "2026-11-20",
+      "accidentTime": "21:00",
+      "place": "Canal Street",
+      "anyoneInjured": false,
+      "policeInformed": true,
+      "vehicles": [
+        {
+          "role": "Reporter",
+          "makeAndModel": "Volvo V60",
+          "plate": "VV 3481",
+          "damagedAreas": [
+            "RightSide"
+          ]
+        },
+        {
+          "role": "OtherParty",
+          "makeAndModel": null,
+          "plate": null,
+          "damagedAreas": [
+            "LeftSide"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 19,
+    "reportDate": "2026-11-17",
+    "text": "It happened on the 15th at 6:30 AM on Harbour Road. I was driving a company van, an Iveco Daily, ID 7720. A dog ran out, so I braked. The Hyundai Tucson behind me, plate HT 3366, drove into me. The back doors of the van don't open. The Tucson's bonnet and front bumper are damaged. Its driver said her chest hurt. Nobody called the police.",
+    "expected": {
+      "isAccidentReport": true,
+      "accidentDate": "2026-11-15",
+      "accidentTime": "06:30",
+      "place": "Harbour Road",
+      "anyoneInjured": true,
+      "policeInformed": false,
+      "vehicles": [
+        {
+          "role": "Reporter",
+          "makeAndModel": "Iveco Daily",
+          "plate": "ID 7720",
+          "damagedAreas": [
+            "Rear"
+          ]
+        },
+        {
+          "role": "OtherParty",
+          "makeAndModel": "Hyundai Tucson",
+          "plate": "HT 3366",
+          "damagedAreas": [
+            "Front"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 20,
+    "reportDate": "2026-11-30",
+    "text": "Good afternoon. Does my policy cover damage from hail? Nothing has happened to my car, I only want to know before the winter.",
+    "expected": {
+      "isAccidentReport": false,
+      "accidentDate": null,
+      "accidentTime": null,
+      "place": null,
+      "anyoneInjured": null,
+      "policeInformed": null,
+      "vehicles": []
+    }
+  }
+]

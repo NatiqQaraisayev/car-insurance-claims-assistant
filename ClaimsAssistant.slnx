@@ -2,5 +2,6 @@
   <Folder Name="/src/">
     <Project Path="src/ClaimsAssistant.Cli/ClaimsAssistant.Cli.csproj" />
     <Project Path="src/ClaimsAssistant.Core/ClaimsAssistant.Core.csproj" />
+    <Project Path="src/ClaimsAssistant.Evals/ClaimsAssistant.Evals.csproj" />
   </Folder>
 </Solution>

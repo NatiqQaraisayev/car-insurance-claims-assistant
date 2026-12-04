@@ -25,14 +25,7 @@ using var loggerFactory = LoggerFactory.Create(builder =>
         o.TimestampFormat = "HH:mm:ss ";
     }));
 
-var costLogger = loggerFactory.CreateLogger<CostLoggingChatClient>();
-
-using var client = ChatClientFactory.Create(settings)
-    .AsBuilder()
-    .Use(inner => new ErrorTranslatingChatClient(inner))
-    .UseLogging(loggerFactory)
-    .Use(inner => new CostLoggingChatClient(inner, modelPrices, costLogger))
-    .Build();
+using var client = ModelPipeline.Create(settings, modelPrices, loggerFactory);
 
 var options = ChatClientFactory.CreateOptions(settings);
 
