@@ -31,7 +31,7 @@ public sealed class ErrorTranslatingChatClient(IChatClient innerClient) : Delega
         ChatOptions? options = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        await using IAsyncEnumerator<ChatResponseUpdate> stream = base
+        await using var stream = base
             .GetStreamingResponseAsync(messages, options, cancellationToken)
             .GetAsyncEnumerator(cancellationToken);
 

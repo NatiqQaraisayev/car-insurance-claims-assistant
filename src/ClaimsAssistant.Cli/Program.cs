@@ -29,7 +29,7 @@ var costLogger = loggerFactory.CreateLogger<CostLoggingChatClient>();
 
 using var client = ChatClientFactory.Create(settings)
     .AsBuilder()
-    .Use(inner => new ErrorTranslatingChatClient(inner))      // first, so it is the outermost
+    .Use(inner => new ErrorTranslatingChatClient(inner))
     .UseLogging(loggerFactory)
     .Use(inner => new CostLoggingChatClient(inner, modelPrices, costLogger))
     .Build();
@@ -44,14 +44,15 @@ List<ChatMessage> history =
         "You are a claims assistant for NG Insurance, a car insurer. Answer in short, plain steps."),
 ];
 
-// Ctrl+C stops the answer that is being written. When no answer is being written, it ends the program.
+// Ctrl+C stops the answer that is being written.
+// When no answer is being written, it ends the program.
 CancellationTokenSource? currentAnswer = null;
 
 Console.CancelKeyPress += (_, e) =>
 {
     if (currentAnswer is { } answer)
     {
-        e.Cancel = true;      // keep the program running
+        e.Cancel = true; // keep the program running
         answer.Cancel();
     }
 };
@@ -107,7 +108,7 @@ while (true)
     }
     finally
     {
-        currentAnswer = null;      // from here on, Ctrl+C ends the program again
+        currentAnswer = null; // from here on, Ctrl+C ends the program again
     }
 }
 
