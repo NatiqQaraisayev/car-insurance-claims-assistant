@@ -42,6 +42,7 @@ public static class ChatClientFactory
         Reasoning = string.IsNullOrWhiteSpace(settings.ReasoningEffort)
             ? null
             : new ReasoningOptions { Effort = ParseEffort(settings.ReasoningEffort) },
+        Temperature = settings.Temperature
     };
 
     // TryParse also accepts any number, such as "7", so IsDefined checks that the value has a name.

@@ -44,4 +44,9 @@ public sealed class ModelSettings
     ///     Optional: "None", "Low", "Medium", "High" or "ExtraHigh". Empty means the model's default.
     /// </summary>
     public string? ReasoningEffort { get; set; }
+
+    /// <summary>
+    ///     Only for Ollama. Claude ignores it.
+    /// </summary>
+    public float? Temperature { get; set; }
 }
