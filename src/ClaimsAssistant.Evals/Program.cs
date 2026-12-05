@@ -35,7 +35,10 @@ using var loggerFactory = LoggerFactory.Create(builder => builder
     .SetMinimumLevel(LogLevel.Warning));
 
 using var client = ModelPipeline.Create(settings, prices, loggerFactory);
-var extractor = new AccidentReportExtractor(client, ChatClientFactory.CreateOptions(settings));
+var extractor = new AccidentReportExtractor(
+    client,
+    ChatClientFactory.CreateOptions(settings),
+    maxAttempts: int.TryParse(config["MaxAttempts"], out var max) ? max : 2);
 
 var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
 {

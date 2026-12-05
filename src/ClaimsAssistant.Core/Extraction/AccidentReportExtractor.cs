@@ -5,35 +5,64 @@ namespace ClaimsAssistant.Core.Extraction;
 /// <summary>
 ///     Turns a driver's report into an AccidentReport.
 /// </summary>
-public sealed class AccidentReportExtractor(IChatClient client, ChatOptions options)
+/// <param name="maxAttempts">The first try plus the repairs. 2 means one repair.</param>
+public sealed class AccidentReportExtractor(IChatClient client, ChatOptions options, int maxAttempts = 2)
 {
     /// <summary>
-    ///     Reads one report.
+    ///     Reads one report. If the record fails the checks, it asks the model once more.
+    ///     Problems that are left go into the result, so that a person can check the record.
     /// </summary>
     public async Task<ExtractionResult> ExtractAsync(
         string reportText,
         DateOnly reportDate,
         CancellationToken cancellationToken = default)
     {
-        var systemMessage = new ChatMessage(ChatRole.System, AccidentReportPrompt.System);
-        var userMessage = new ChatMessage(ChatRole.User, AccidentReportPrompt.User(reportText, reportDate));
+        List<ChatMessage> messages =
+        [
+            new(ChatRole.System, AccidentReportPrompt.System),
+            new(ChatRole.User, AccidentReportPrompt.User(reportText, reportDate)),
+        ];
 
-        var response = await client.GetResponseAsync<AccidentReport>(
-            [systemMessage, userMessage], options,
-            cancellationToken: cancellationToken);
+        var usage = new UsageDetails();
 
-        if (response.FinishReason != ChatFinishReason.Stop)
+        for (var attempt = 1; ; attempt++)
         {
-            return new ExtractionResult(null, [$"The model stopped before finishing."], 1, new UsageDetails());
-        }
+            var response = await client.GetResponseAsync<AccidentReport>(
+                messages, options, cancellationToken: cancellationToken);
 
-        if (response.TryGetResult(out var report))
-        {
-            return new ExtractionResult(report, [], 1, response.Usage ?? new UsageDetails());
-        }
+            if (response.Usage is not null)
+            {
+                usage.Add(response.Usage);
+            }
 
-        return new ExtractionResult(
-            null, ["The answer could not be read as an AccidentReport."],
-            1, response.Usage ?? new UsageDetails());
+            if (response.FinishReason != ChatFinishReason.Stop)
+            {
+                return new ExtractionResult(
+                    null, [$"The model stopped before finishing ({response.FinishReason})."],
+                    attempt, usage);
+            }
+
+            var report = response.TryGetResult(out var result) ? result : null;
+
+            var problems = report is null
+                ? ["The answer could not be read as an AccidentReport."]
+                : AccidentReportValidator.Validate(report, reportText, reportDate);
+
+            if (problems.Count == 0 || attempt >= maxAttempts)
+            {
+                return new ExtractionResult(report, problems, attempt, usage);
+            }
+
+            messages.AddMessages(response);
+            messages.Add(new ChatMessage(ChatRole.User, RepairRequest(problems)));
+        }
     }
+
+    private static string RepairRequest(IReadOnlyList<string> problems) =>
+        $"""
+         Your answer failed these checks:
+         {string.Join(Environment.NewLine, problems.Select(p => "- " + p))}
+         Read the report again and send the whole record again. Change only what the report supports.
+         If the report really says this, keep it.
+         """;
 }
