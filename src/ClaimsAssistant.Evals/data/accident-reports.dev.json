@@ -269,7 +269,7 @@
       "accidentTime": null,
       "place": "railway station",
       "anyoneInjured": false,
-      "policeInformed": false,
+      "policeInformed": null,
       "vehicles": [
         {
           "role": "Reporter",
