@@ -3,7 +3,8 @@
 A car insurance claims assistant in .NET, built step by step while I learn AI engineering.
 
 **Status:** early work. Today it is a console app that calls a model (a local one through Ollama, or
-Anthropic's API), streams the answer, and logs the tokens and the cost of every call.
+Anthropic's API), streams the answer, and logs the tokens and the cost of every call. It also reads accident reports
+and turns them into checked records.
 
 ## The company and the data
 
@@ -26,6 +27,24 @@ For Anthropic models, store a key in user secrets and choose the model on the co
 dotnet user-secrets set "Model:ApiKey" <your key> --project src/ClaimsAssistant.Cli
 dotnet run --project src/ClaimsAssistant.Cli -- --Model:Provider=Anthropic --Model:ModelId=claude-haiku-5-5
 ```
+
+## Reading accident reports
+
+`AccidentReportExtractor` turns a driver's report into a typed record: when, where, which vehicles, what
+is damaged, and whether anyone was hurt or the police were told. C# code checks the record. If a check
+fails, the model gets one chance to fix it. After that, the report is marked for a person to check.
+
+The eval runs the extractor on fake reports and scores every field:
+
+```
+dotnet run --project src/ClaimsAssistant.Evals -- --Model:ReasoningEffort=None
+```
+
+| Model | Dev set (12 reports) | Test set (8 reports) |
+| --- | --- | --- |
+| qwen3.5:4b, thinking off, temperature 0 | 170 of 172 fields (98.8%) | 89 of 100 fields (89%) |
+| claude-haiku-5-5 | 172 of 172 fields (100%) | 98 of 100 fields (98%) |
+
 
 ## License
 
