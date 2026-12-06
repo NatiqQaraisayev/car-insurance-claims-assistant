@@ -34,16 +34,21 @@ dotnet run --project src/ClaimsAssistant.Cli -- --Model:Provider=Anthropic --Mod
 is damaged, and whether anyone was hurt or the police were told. C# code checks the record. If a check
 fails, the model gets one chance to fix it. After that, the report is marked for a person to check.
 
-The eval runs the extractor on fake reports and scores every field:
+The eval runs the extractor on invented reports and scores every field:
 
 ```
-dotnet run --project src/ClaimsAssistant.Evals -- --Model:ReasoningEffort=None
+dotnet run --project src/ClaimsAssistant.Evals -- --Model:ReasoningEffort=None --Model:Temperature=0
 ```
+
+Add `--Set=test` for the test set, `--Case=3` to run one report and print its record, and
+`--MaxAttempts=1` to turn off the repair.
 
 | Model | Dev set (12 reports) | Test set (8 reports) |
 | --- | --- | --- |
 | qwen3.5:4b, thinking off, temperature 0 | 170 of 172 fields (98.8%) | 89 of 100 fields (89%) |
 | claude-haiku-5-5 | 172 of 172 fields (100%) | 98 of 100 fields (98%) |
+
+All reports and plates are invented.
 
 
 ## License

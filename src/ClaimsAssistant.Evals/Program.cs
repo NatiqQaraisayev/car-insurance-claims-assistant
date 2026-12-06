@@ -122,14 +122,14 @@ foreach (var evalCase in cases)
 stopwatch.Stop();
 
 Console.WriteLine();
-Console.WriteLine($"{"Field",-18}{"Correct",8}{"Invented",10}{"Missed",8}{"Wrong",7}{"Total",7}");
+Console.WriteLine($"{"Field",-26}{"Correct",8}{"Invented",10}{"Missed",8}{"Wrong",7}{"Total",7}");
 
 foreach (var field in allScores.GroupBy(s => s.Field))
 {
     int Count(FieldResult r) => field.Count(s => s.Result == r);
 
     Console.WriteLine(
-        $"{field.Key,-18}{Count(FieldResult.Correct),8}{Count(FieldResult.Invented),10}" +
+        $"{field.Key,-26}{Count(FieldResult.Correct),8}{Count(FieldResult.Invented),10}" +
         $"{Count(FieldResult.Missed),8}{Count(FieldResult.Wrong),7}{field.Count(),7}");
 }
 

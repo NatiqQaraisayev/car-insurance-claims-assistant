@@ -40,7 +40,7 @@ public static class ReportScorer
     {
         if (actual is null)
         {
-            // Return all fields as missed.
+            // No usable record: every field is missed. Skipping the case would hide the failure.
             return [.. Score(expected, expected).Select(s => s with { Result = FieldResult.Missed, Actual = null })];
         }
 
@@ -86,25 +86,18 @@ public static class ReportScorer
 
     private static FieldScore Compare(string field, string? expected, string? actual, Func<string, string, bool> same)
     {
-        if (string.IsNullOrEmpty(expected) && string.IsNullOrEmpty(actual))
-        {
-            return new FieldScore(field, FieldResult.Correct, expected, actual);
-        }
+        var hasExpected = !string.IsNullOrEmpty(expected);
+        var hasActual = !string.IsNullOrEmpty(actual);
 
-        if (string.IsNullOrEmpty(expected) && !string.IsNullOrEmpty(actual))
+        var result = (hasExpected, hasActual) switch
         {
-            return new FieldScore(field, FieldResult.Invented, expected, actual);
-        }
-        if (!string.IsNullOrEmpty(expected) && string.IsNullOrEmpty(actual))
-        {
-            return new FieldScore(field, FieldResult.Missed, expected, actual);
-        }
+            (false, false) => FieldResult.Correct,
+            (false, true) => FieldResult.Invented,
+            (true, false) => FieldResult.Missed,
+            (true, true) => same(expected!, actual!) ? FieldResult.Correct : FieldResult.Wrong,
+        };
 
-        var fieldResult = same(expected ?? string.Empty, actual ?? string.Empty)
-            ? FieldResult.Correct
-            : FieldResult.Wrong;
-
-        return new FieldScore(field, fieldResult, expected, actual);
+        return new FieldScore(field, result, expected, actual);
     }
 
     private static bool Same(string expected, string actual) =>
