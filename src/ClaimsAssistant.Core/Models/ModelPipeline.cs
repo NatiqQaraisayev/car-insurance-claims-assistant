@@ -21,6 +21,7 @@ public static class ModelPipeline
         return ChatClientFactory.Create(settings)
             .AsBuilder()
             .Use(inner => new ErrorTranslatingChatClient(inner))
+            .UseFunctionInvocation(loggerFactory, invoker => invoker.MaximumIterationsPerRequest = settings.MaxToolRounds)
             .UseLogging(loggerFactory)
             .Use(inner => new CostLoggingChatClient(inner, prices, costLogger))
             .Build();

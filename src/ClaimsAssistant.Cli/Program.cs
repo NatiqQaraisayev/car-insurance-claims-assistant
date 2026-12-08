@@ -1,3 +1,4 @@
+using ClaimsAssistant.Core.Claims;
 using ClaimsAssistant.Core.Errors;
 using ClaimsAssistant.Core.Models;
 using ClaimsAssistant.Core.Pricing;
@@ -27,14 +28,16 @@ using var loggerFactory = LoggerFactory.Create(builder =>
 
 using var client = ModelPipeline.Create(settings, modelPrices, loggerFactory);
 
+var store = ClaimsStore.LoadSample();
+
 var options = ChatClientFactory.CreateOptions(settings);
+options.Tools = new ClaimTools(store).AsTools();
 
 Console.WriteLine($"Provider: {settings.Provider}, model: {settings.ModelId}");
 
 List<ChatMessage> history =
 [
-    new(ChatRole.System,
-        "You are a claims assistant for NG Insurance, a car insurer. Answer in short, plain steps."),
+    new(ChatRole.System, AssistantPrompt.For(DateOnly.FromDateTime(DateTime.Now))),
 ];
 
 // Ctrl+C stops the answer that is being written.
