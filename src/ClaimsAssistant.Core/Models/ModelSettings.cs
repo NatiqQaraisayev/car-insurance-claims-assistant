@@ -49,4 +49,10 @@ public sealed class ModelSettings
     ///     Only for Ollama. Claude ignores it.
     /// </summary>
     public float? Temperature { get; set; }
+
+    /// <summary>
+    ///     The most rounds of tool calls for one question. After the last round, the model gets one
+    ///     more call without tools, so it must answer in words.
+    /// </summary>
+    public int MaxToolRounds { get; set; } = 5;
 }

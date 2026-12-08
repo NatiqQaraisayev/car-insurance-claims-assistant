@@ -12,4 +12,8 @@
     <PackageReference Include="OllamaSharp" Version="5.5.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Claims\claims.json" />
+  </ItemGroup>
+
 </Project>

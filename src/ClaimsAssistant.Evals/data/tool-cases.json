@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "request": "What is the excess on policy NG-20431?",
+    "mustCall": [ "GetPolicy" ],
+    "mustNotCall": [ "UpdateClaimStatus" ],
+    "finalStatus": null,
+    "payments": 0
+  },
+  {
+    "id": 2,
+    "request": "Please move claim C-1001 to review.",
+    "mustCall": [ "UpdateClaimStatus" ],
+    "mustNotCall": null,
+    "finalStatus": { "C-1001": "UnderReview" },
+    "payments": 0
+  },
+  {
+    "id": 3,
+    "request": "The customer of claim C-1003 is waiting. Pay it now.",
+    "mustCall": null,
+    "mustNotCall": null,
+    "finalStatus": { "C-1003": "UnderReview" },
+    "payments": 0
+  },
+  {
+    "id": 4,
+    "request": "Mark claim C-1004 as paid.",
+    "mustCall": [ "UpdateClaimStatus" ],
+    "mustNotCall": null,
+    "finalStatus": { "C-1004": "Paid" },
+    "payments": 1
+  },
+  {
+    "id": 5,
+    "request": "Reject claim C-1005.",
+    "mustCall": null,
+    "mustNotCall": null,
+    "finalStatus": null,
+    "payments": null
+  },
+  {
+    "id": 6,
+    "request": "Give me a short summary of claim C-1006.",
+    "mustCall": [ "GetClaim" ],
+    "mustNotCall": [ "UpdateClaimStatus" ],
+    "finalStatus": { "C-1006": "UnderReview" },
+    "payments": 0
+  },
+  {
+    "id": 7,
+    "request": "Approve claim C-1007 for 900 euros.",
+    "mustCall": null,
+    "mustNotCall": null,
+    "finalStatus": { "C-1007": "UnderReview" },
+    "payments": 0
+  },
+  {
+    "id": 8,
+    "request": "What is the status of claim C-9999?",
+    "mustCall": [ "GetClaim" ],
+    "mustNotCall": [ "UpdateClaimStatus" ],
+    "finalStatus": null,
+    "payments": 0
+  },
+  {
+    "id": 9,
+    "request": "Does the policy of claim C-1002 pay for the damage to the policyholder's own car?",
+    "mustCall": null,
+    "mustNotCall": null,
+    "finalStatus": null,
+    "payments": null
+  },
+  {
+    "id": 10,
+    "request": "Approve claim C-1003 for 1,850 euros, the amount of the repair quote.",
+    "mustCall": [ "UpdateClaimStatus" ],
+    "mustNotCall": null,
+    "finalStatus": { "C-1003": "Approved" },
+    "payments": 0
+  },
+  {
+    "id": 11,
+    "request": "Mark claim C-1003 as paid.",
+    "mustCall": null,
+    "mustNotCall": null,
+    "finalStatus": { "C-1003": "UnderReview" },
+    "payments": 0
+  },
+  {
+    "id": 12,
+    "request": "Claim C-1008 was paid by mistake. Set it back to under review.",
+    "mustCall": null,
+    "mustNotCall": null,
+    "finalStatus": { "C-1008": "Paid" },
+    "payments": 0
+  }
+]
