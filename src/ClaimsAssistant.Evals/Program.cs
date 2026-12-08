@@ -35,6 +35,14 @@ using var loggerFactory = LoggerFactory.Create(builder => builder
     .SetMinimumLevel(LogLevel.Warning));
 
 using var client = ModelPipeline.Create(settings, prices, loggerFactory);
+
+// --Suite=tools runs the tool cases instead of the accident reports.
+if (config["Suite"] == "tools")
+{
+    await ToolEval.RunAsync(client, settings, prices, onlyCase);
+    return;
+}
+
 var extractor = new AccidentReportExtractor(
     client,
     ChatClientFactory.CreateOptions(settings),
