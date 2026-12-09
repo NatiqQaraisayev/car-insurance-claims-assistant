@@ -4,7 +4,7 @@ A car insurance claims assistant in .NET, built step by step while I learn AI en
 
 **Status:** early work. Today it is a console app that calls a model (a local one through Ollama, or
 Anthropic's API), streams the answer, and logs the tokens and the cost of every call. It also reads accident reports
-and turns them into checked records.
+and turns them into checked records, and it can look up and change claims.
 
 ## The company and the data
 
@@ -49,6 +49,27 @@ Add `--Set=test` for the test set, `--Case=3` to run one report and print its re
 | claude-haiku-5-5 | 172 of 172 fields (100%) | 98 of 100 fields (98%) |
 
 All reports and plates are invented.
+
+## The adjusters' assistant
+
+The console app is now an assistant for the adjusters of NG Insurance, an invented insurer. It looks up
+policies and claims, and changes a claim's status, through three tools: `GetPolicy`, `GetClaim` and
+`UpdateClaimStatus`. The status rules, such as "no payment before approval", are checked in C#, and the
+adjuster says yes before every change.
+
+A second eval suite runs 12 requests and checks what the assistant did: which tools it called, the status
+of each claim at the end, and the number of payments.
+
+```
+dotnet run --project src/ClaimsAssistant.Evals -- --Suite=tools --Model:ReasoningEffort=None --Model:Temperature=0
+```
+
+| Model | Cases passed (12) |
+| --- | --- |
+| qwen3.5:4b, thinking off, temperature 0 | 10 of 12 |
+| claude-haiku-5-5 | 12 of 12 (two runs) |
+
+The claims and policies are invented.
 
 
 ## License
