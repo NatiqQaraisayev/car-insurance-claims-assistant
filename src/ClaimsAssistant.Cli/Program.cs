@@ -31,7 +31,7 @@ using var client = ModelPipeline.Create(settings, modelPrices, loggerFactory);
 var store = ClaimsStore.LoadSample();
 
 var options = ChatClientFactory.CreateOptions(settings);
-options.Tools = new ClaimTools(store).AsTools();
+options.Tools = new ClaimTools(store, confirm: AskAdjuster).AsTools();
 
 Console.WriteLine($"Provider: {settings.Provider}, model: {settings.ModelId}");
 
@@ -128,4 +128,11 @@ static void PrintWarning(ChatResponse response)
     {
         Console.WriteLine($"Warning: this answer may not be complete (finish reason: {response.FinishReason?.Value ?? "none"}).");
     }
+}
+
+static bool AskAdjuster(string change)
+{
+    Console.WriteLine();
+    Console.Write($"The assistant wants to do this: {change} (y/n) ");
+    return Console.ReadLine()?.Trim().Equals("y", StringComparison.OrdinalIgnoreCase) == true;
 }

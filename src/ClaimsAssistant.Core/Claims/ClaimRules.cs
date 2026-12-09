@@ -7,7 +7,7 @@ namespace ClaimsAssistant.Core.Claims;
 public static class ClaimRules
 {
     // Only allowed moves. Rejected and Paid are final, so they allow none.
-    private static readonly Dictionary<ClaimStatus, ClaimStatus[]> AllowedMoves = new()
+    private static readonly Dictionary<ClaimStatus, ClaimStatus[]> _allowedMoves = new()
     {
         [ClaimStatus.Reported] = [ClaimStatus.UnderReview],
         [ClaimStatus.UnderReview] = [ClaimStatus.Approved, ClaimStatus.Rejected],
@@ -26,7 +26,7 @@ public static class ClaimRules
         decimal? approvedAmount,
         string? reason)
     {
-        var allowed = AllowedMoves[claim.Status];
+        var allowed = _allowedMoves[claim.Status];
 
         if (!allowed.Contains(newStatus))
         {

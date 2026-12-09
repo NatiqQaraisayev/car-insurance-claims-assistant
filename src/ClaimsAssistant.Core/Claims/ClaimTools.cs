@@ -67,6 +67,13 @@ public sealed class ClaimTools(ClaimsStore store, Func<string, bool>? confirm = 
             return Error(problem);
         }
 
+        // The rules can only check that a change is allowed, not that the adjuster wants it.
+        // So a person says yes before every change.
+        if (confirm is not null && !confirm(DescribeChange(claim, newStatus, approvedAmount, reason)))
+        {
+            return Error("The adjuster did not allow this change. Do not try again. Ask the adjuster what to do.");
+        }
+
         store.Save(claim with
         {
             Status = newStatus,
@@ -88,4 +95,15 @@ public sealed class ClaimTools(ClaimsStore store, Func<string, bool>? confirm = 
     ];
 
     private static object Error(string message) => new { error = message };
+
+    private static string DescribeChange(Claim claim, ClaimStatus newStatus, decimal? approvedAmount, string? reason)
+    {
+        return newStatus switch
+        {
+            ClaimStatus.Approved => $"Change {claim.ClaimId} from {claim.Status} to Approved, amount {approvedAmount} euros?",
+            ClaimStatus.Rejected => $"Change {claim.ClaimId} from {claim.Status} to Rejected, reason \"{reason}\"?",
+            ClaimStatus.Paid => $"Change {claim.ClaimId} from {claim.Status} to Paid, and send {claim.ApprovedAmount} euros?",
+            _ => $"Change {claim.ClaimId} from {claim.Status} to {newStatus}?",
+        };
+    }
 }
